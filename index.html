@@ -173,7 +173,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
                                     <input type="checkbox" id="chkShowPurpose" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
-                                    <span class="text-xs text-slate-700">Jenis Kunjungan (<span class="font-mono text-slate-500">Pick Up</span>)</span>
+                                    <span class="text-xs text-slate-700">Label <span class="font-semibold">Pick Up</span></span>
                                 </label>
 
                                 <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
@@ -187,7 +187,7 @@
                                 </label>
 
                                 <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
-                                    <input type="checkbox" id="chkWhatsappBold" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                    <input type="checkbox" id="chkWhatsappBold" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
                                     <span class="text-xs text-slate-700">Format Tebal WA (<span class="font-mono text-slate-500">*Total: ...*</span>)</span>
                                 </label>
 
@@ -241,7 +241,7 @@
                         <div class="flex items-center gap-2">
                             <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-semibold rounded-xl shadow-sm shadow-emerald-600/20 transition-all">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span id="copyBtnText">Salin Hasil (Copy)</span>
+                                <span id="copyBtnText">Salin Teks (Siap WA)</span>
                             </button>
                         </div>
                     </div>
@@ -283,7 +283,8 @@
                                         <input type="checkbox" id="chkToggleAll" checked class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer" title="Pilih Semua">
                                     </th>
                                     <th class="py-2.5 px-2.5">#</th>
-                                    <th class="py-2.5 px-3">Kunjungan</th>
+                                    <th class="py-2.5 px-3">ID Transaksi</th>
+                                    <th class="py-2.5 px-3">Tipe</th>
                                     <th class="py-2.5 px-3">Nama Customer</th>
                                     <th class="py-2.5 px-3 text-right">Nominal</th>
                                     <th class="py-2.5 px-3 text-center">Jam</th>
@@ -291,7 +292,7 @@
                             </thead>
                             <tbody id="tableBody" class="divide-y divide-slate-100 text-xs text-slate-700">
                                 <tr>
-                                    <td colspan="6" class="py-8 text-center text-slate-400">
+                                    <td colspan="7" class="py-8 text-center text-slate-400">
                                         Belum ada data transaksi yang diproses.
                                     </td>
                                 </tr>
@@ -628,6 +629,8 @@ S1301179307926802	1301202610270248	27-10-2026	Non Member		Okta	Quick Service	10.
             });
 
             if (showTotal && activeItems.length > 0) {
+                // Tambah 1 baris kosong (enter 2 kali setelah item terakhir)
+                outputLines.push('');
                 const totalLine = `Total: ${formattedTotal}`;
                 outputLines.push(waBold ? `*${totalLine}*` : totalLine);
             }
@@ -664,7 +667,7 @@ S1301179307926802	1301202610270248	27-10-2026	Non Member		Okta	Quick Service	10.
             if (sortedList.length === 0) {
                 tableBody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-400">
+                        <td colspan="7" class="py-8 text-center text-slate-400">
                             Belum ada baris transaksi POS yang terdeteksi.
                         </td>
                     </tr>
@@ -694,6 +697,7 @@ S1301179307926802	1301202610270248	27-10-2026	Non Member		Okta	Quick Service	10.
                             >
                         </td>
                         <td class="py-2.5 px-2.5 font-mono text-slate-400">${displayNum}</td>
+                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${escapeHtml(item.id)}</td>
                         <td class="py-2.5 px-3">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                 ${escapeHtml(item.purpose)}
@@ -832,7 +836,7 @@ S1301179307926802	1301202610270248	27-10-2026	Non Member		Okta	Quick Service	10.
             copyBtnText.textContent = 'Tersalin!';
             setTimeout(() => {
                 copyToast.classList.add('hidden');
-                copyBtnText.textContent = 'Salin Hasil (Copy)';
+                copyBtnText.textContent = 'Salin Teks (Siap WA)';
             }, 2200);
         }
 
@@ -846,7 +850,9 @@ S1301179307926802	1301202610270248	27-10-2026	Non Member		Okta	Quick Service	10.
             chkWhatsappBold,
             chkIncludeHeader
         ].forEach(el => {
-            el.addEventListener('change', renderOutput);
+            if (el) {
+                el.addEventListener('change', renderOutput);
+            }
         });
 
         chkDeduplicate.addEventListener('change', processInput);
